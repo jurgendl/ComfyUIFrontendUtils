@@ -28,16 +28,18 @@ app.registerExtension({
 
             // Add missing inputs.
             for (let i = 1; i <= count; i++) {
-                const name = `text_${i}`;
+
+                const name = `any_${i}`;
 
                 if (!this.inputs?.some(input => input.name === name)) {
                     this.addInput(name, "*");
                 }
             }
 
-            // Remove excess inputs.
+            // Remove inputs exceeding the selected count.
             for (let i = (this.inputs?.length ?? 0) - 1; i >= 0; i--) {
-                const match = this.inputs[i].name.match(/^text_(\d+)$/);
+
+                const match = this.inputs[i].name.match(/^any_(\d+)$/);
 
                 if (match && Number(match[1]) > count) {
                     this.removeInput(i);
@@ -48,6 +50,7 @@ app.registerExtension({
         };
 
 
+        // Create node and preview textarea.
         nodeType.prototype.onNodeCreated = function () {
 
             const result = originalCreated?.apply(this, arguments);
@@ -58,16 +61,19 @@ app.registerExtension({
             );
 
             if (countWidget) {
+
                 const originalCallback = countWidget.callback;
                 const node = this;
 
                 countWidget.callback = function (value) {
+
                     originalCallback?.apply(this, arguments);
+
                     node.updateDynamicInputs();
                 };
             }
 
-            // Create an actual HTML textarea.
+            // Create HTML textarea.
             const textarea = document.createElement("textarea");
 
             textarea.value = "";
@@ -91,7 +97,7 @@ app.registerExtension({
                 outline: "none",
             });
 
-            // Register as a ComfyUI DOM widget.
+            // Register DOM widget.
             const preview = this.addDOMWidget(
                 "output_preview",
                 "customtext",
@@ -103,6 +109,7 @@ app.registerExtension({
             );
 
             preview.element = textarea;
+
             this._concatPreviewWidget = preview;
 
             this.updateDynamicInputs();
@@ -111,7 +118,7 @@ app.registerExtension({
         };
 
 
-        // Restore dynamic inputs when loading a workflow.
+        // Restore dynamic inputs when loading workflows.
         nodeType.prototype.onConfigure = function () {
 
             const result = originalConfigure?.apply(this, arguments);
@@ -122,7 +129,7 @@ app.registerExtension({
         };
 
 
-        // Update textarea after Python execution.
+        // Update preview after execution.
         nodeType.prototype.onExecuted = function (message) {
 
             const result = originalExecuted?.apply(this, arguments);

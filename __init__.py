@@ -14,17 +14,17 @@ ANY_TYPE = AnyType("*")
 
 class DynamicStringInputs(dict):
     """
-    Dynamically accepts text_1 through text_10
+    Dynamically accepts any_1 through any_10
     as optional inputs of any type.
     """
 
     @staticmethod
     def is_valid_key(key):
-        if not isinstance(key, str) or not key.startswith("text_"):
+        if not isinstance(key, str) or not key.startswith("any_"):
             return False
 
         try:
-            index = int(key[5:])
+            index = int(key[4:])
             return 1 <= index <= 10
         except ValueError:
             return False
@@ -51,6 +51,9 @@ class DynamicTextConcat:
     def INPUT_TYPES(cls):
         return {
             "required": {
+                "trim": ("BOOLEAN", {
+                    "default": True,
+                }),
                 "count": ("INT", {
                     "default": 2,
                     "min": 2,
@@ -59,7 +62,7 @@ class DynamicTextConcat:
                 }),
                 "separator": ("STRING", {
                     "default": "",
-                    "multiline": False,
+                    "multiline": True,
                 }),
             },
             "optional": DynamicStringInputs(),
@@ -71,18 +74,30 @@ class DynamicTextConcat:
     FUNCTION = "concatenate"
     CATEGORY = "utils/text"
 
-    def concatenate(self, count, separator="", **kwargs):
+    def concatenate(self, trim, count, separator="", **kwargs):
 
         parts = []
 
         for i in range(1, count + 1):
-            value = kwargs.get(f"text_{i}")
+            value = kwargs.get(f"any_{i}")
 
-            # Convert all input values to strings.
-            # Unconnected inputs become empty strings.
-            parts.append(
-                "" if value is None else str(value)
-            )
+            # Convert input to string.
+            value = "" if value is None else str(value)
+
+            # Optionally trim whitespace.
+            if trim:
+                value = value.strip()
+
+            parts.append(value)
+
+        # Support escaped newline and tab characters.
+        separator = (
+            separator
+            .replace("\\r\\n", "\r\n")
+            .replace("\\n", "\n")
+            .replace("\\r", "\r")
+            .replace("\\t", "\t")
+        )
 
         result = separator.join(parts)
 
@@ -134,5 +149,4 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TextIsEmpty": "Text Is Empty",
 }
 
-# Frontend extension directory
 WEB_DIRECTORY = "./web"
