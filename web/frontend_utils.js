@@ -79,18 +79,20 @@ app.registerExtension({
 
 
 			// -------------------------------------------------
-			// Separator input: fixed two-line height, scrollable
+			// Separator input: fixed height, scrollable
 			// -------------------------------------------------
 
 			const separatorWidget = this.widgets?.find(
 				widget => widget.name === "separator"
 			);
 
+			// The node layout must know the height, not only the CSS,
+			// otherwise it reserves more or less room than is drawn.
 			if (separatorWidget?.inputEl) {
+				separatorWidget.options.getMinHeight = () => 60;
+				separatorWidget.options.getMaxHeight = () => 60;
+
 				Object.assign(separatorWidget.inputEl.style, {
-					height: "3em",
-					minHeight: "3em",
-					maxHeight: "3em",
 					resize: "none",
 					overflowY: "auto",
 					overflowX: "auto",
@@ -110,10 +112,9 @@ app.registerExtension({
 
             Object.assign(textarea.style, {
                 width: "100%",
-                height: "120px",
+                height: "100%",
                 minWidth: "100px",
-                minHeight: "60px",
-                resize: "both",
+                resize: "none",
                 boxSizing: "border-box",
                 padding: "8px",
                 border: "1px solid #555",
@@ -135,6 +136,8 @@ app.registerExtension({
                 {
                     serialize: false,
                     hideOnZoom: false,
+                    // No maximum: the preview fills the rest of the node.
+                    getMinHeight: () => 100,
                 }
             );
 
