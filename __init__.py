@@ -108,7 +108,6 @@ class DynamicTextConcat:
             "result": (result,)
         }
 
-
 class TextIsEmpty:
 
     @classmethod
@@ -116,8 +115,7 @@ class TextIsEmpty:
         return {
             "required": {
                 "text": ("STRING", {
-                    "multiline": True,
-                    "default": ""
+                    "forceInput": True,
                 }),
             }
         }
@@ -133,7 +131,6 @@ class TextIsEmpty:
             not bool(text and text.strip()),
             text
         )
-
 
 # ---------------------------------------------------------
 # Node registration

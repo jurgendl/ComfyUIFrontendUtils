@@ -12,6 +12,7 @@ app.registerExtension({
         const originalConfigure = nodeType.prototype.onConfigure;
         const originalExecuted = nodeType.prototype.onExecuted;
 
+
         // Dynamically adjust input sockets.
         nodeType.prototype.updateDynamicInputs = function () {
 
@@ -55,7 +56,10 @@ app.registerExtension({
 
             const result = originalCreated?.apply(this, arguments);
 
-            // Count widget callback.
+            // -------------------------------------------------
+            // Count widget callback
+            // -------------------------------------------------
+
             const countWidget = this.widgets?.find(
                 widget => widget.name === "count"
             );
@@ -73,7 +77,31 @@ app.registerExtension({
                 };
             }
 
-            // Create HTML textarea.
+
+			// -------------------------------------------------
+			// Separator input: fixed two-line height, scrollable
+			// -------------------------------------------------
+
+			const separatorWidget = this.widgets?.find(
+				widget => widget.name === "separator"
+			);
+
+			if (separatorWidget?.inputEl) {
+				Object.assign(separatorWidget.inputEl.style, {
+					height: "3em",
+					minHeight: "3em",
+					maxHeight: "3em",
+					resize: "none",
+					overflowY: "auto",
+					overflowX: "auto",
+					boxSizing: "border-box",
+				});
+			}
+
+            // -------------------------------------------------
+            // Output preview textarea
+            // -------------------------------------------------
+
             const textarea = document.createElement("textarea");
 
             textarea.value = "";
@@ -83,8 +111,9 @@ app.registerExtension({
             Object.assign(textarea.style, {
                 width: "100%",
                 height: "120px",
+                minWidth: "100px",
                 minHeight: "60px",
-                resize: "vertical",
+                resize: "both",
                 boxSizing: "border-box",
                 padding: "8px",
                 border: "1px solid #555",
@@ -95,6 +124,7 @@ app.registerExtension({
                 fontSize: "12px",
                 lineHeight: "1.4",
                 outline: "none",
+                overflow: "auto",
             });
 
             // Register DOM widget.
@@ -118,7 +148,10 @@ app.registerExtension({
         };
 
 
-        // Restore dynamic inputs when loading workflows.
+        // -----------------------------------------------------
+        // Restore dynamic inputs when loading workflows
+        // -----------------------------------------------------
+
         nodeType.prototype.onConfigure = function () {
 
             const result = originalConfigure?.apply(this, arguments);
@@ -129,7 +162,10 @@ app.registerExtension({
         };
 
 
-        // Update preview after execution.
+        // -----------------------------------------------------
+        // Update preview after execution
+        // -----------------------------------------------------
+
         nodeType.prototype.onExecuted = function (message) {
 
             const result = originalExecuted?.apply(this, arguments);
